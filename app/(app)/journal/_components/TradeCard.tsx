@@ -48,7 +48,7 @@ export default function TradeCard({
   const rLabel = rSideLabel(trade);
 
   return (
-    <div className="bg-card border border-border rounded-md overflow-hidden mb-2">
+    <div className={`bg-card border border-border rounded-md overflow-hidden mb-2 ${!trade.executed ? "opacity-60" : ""}`}>
       {/* Collapsed row — tap to expand */}
       <button
         type="button"
@@ -58,6 +58,7 @@ export default function TradeCard({
         <span className={`w-1 shrink-0 ${stripColorClass(trade.outcome)}`} />
         <span className="flex-1 min-w-0 flex justify-between items-center px-3 py-[10px] gap-2">
           <span className="min-w-0">
+
             <span className="flex items-baseline gap-[6px]">
               <span className="text-xs font-semibold text-card-foreground">
                 {trade.pair}
@@ -65,27 +66,39 @@ export default function TradeCard({
               <span className="text-[14px] text-muted-foreground">
                 {trade.direction}
               </span>
-              <span className={`text-[13px] font-semibold ${outcomeColorClass(trade.outcome)}`}>
-                {OUTCOME_LABEL[trade.outcome]}
-              </span>
+              {trade.executed ? (
+                <span className={`text-[13px] font-semibold ${outcomeColorClass(trade.outcome)}`}>
+                  {OUTCOME_LABEL[trade.outcome]}
+                </span>
+              ) : (
+                <span className="text-[13px] font-semibold text-muted-foreground/60">
+                  UNEXECUTED
+                </span>
+              )}
             </span>
+
             <span className="block text-[14px] text-muted-foreground truncate mt-[2px]">
               {trade.strategy ? `${trade.strategy} · ${formatShortDate(trade.date)}` : formatShortDate(trade.date)}
             </span>
           </span>
           <span className="shrink-0 flex items-center gap-2">
+
             <span className="text-right">
-              {trade.result != null && (
+              {trade.executed && trade.result != null && (
                 <span className={`block text-[15px] font-semibold ${resultColorClass(trade.result)}`}>
                   {fmt(trade.result)}
                 </span>
               )}
-              {rLabel && (
+              {trade.executed && rLabel && (
                 <span className={`block text-[13px] ${outcomeColorClass(trade.outcome)}`}>
                   {rLabel}
                 </span>
               )}
+              {!trade.executed && (
+                <span className="block text-[14px] text-muted-foreground/50">—</span>
+              )}
             </span>
+
             <svg
               width="16"
               height="16"
@@ -146,6 +159,13 @@ export default function TradeCard({
 
           {trade.notes && (
             <div className="text-[15px] text-muted-foreground mt-3">{trade.notes}</div>
+          )}
+
+          {trade.lesson && (
+            <div className="text-[15px] text-primary mt-3">
+              <span className="text-muted-foreground/70 text-[13px] tracking-[0.1em] block mb-1">LESSON</span>
+              {trade.lesson}
+            </div>
           )}
 
           <div className="flex justify-between items-center mt-3">

@@ -41,6 +41,8 @@ export async function insertTrade(form: Trade) {
     rr_planned: form.rr_planned ?? null,
     rr_achieved: form.rr_achieved ?? null,
     notes: form.notes || null,
+    lesson: form.lesson || null,
+    executed: form.executed,
     screenshot_url: form.screenshot_url || null,
   });
   if (error) {
@@ -71,6 +73,8 @@ export async function updateTrade(id: string, form: Trade) {
       rr_planned: form.rr_planned ?? null,
       rr_achieved: form.rr_achieved ?? null,
       notes: form.notes || null,
+      lesson: form.lesson || null,
+      executed: form.executed,
       date: form.date,
       screenshot_url: form.screenshot_url || null,
     })

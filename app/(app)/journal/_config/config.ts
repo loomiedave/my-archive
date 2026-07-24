@@ -56,6 +56,7 @@ export const STRATEGIES = [
   "Mitigation Block",
   "SIBI / BISI",
   "Premium / Discount Entry",
+  "Supply / Demand",
   "Other",
 ];
 
@@ -78,5 +79,7 @@ export const empty: Trade = {
   rr_planned: null,
   rr_achieved: null,
   notes: "",
+  lesson: "",
+  executed: true,
   date: "",
 };

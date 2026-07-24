@@ -9,6 +9,8 @@ export type Trade = {
   rr_planned?: number | null;
   rr_achieved?: number | null;
   notes?: string;
+  lesson?: string | null;
+  executed: boolean;
   screenshot_url?: string | null;
   date: string;
   created_at?: string;
@@ -22,4 +24,6 @@ export type statsTrade = {
   date: string;
   rr_planned?: number | null;
   rr_achieved?: number | null;
+  lesson?: string | null;
+  executed: boolean;
 };

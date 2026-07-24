@@ -123,7 +123,8 @@ export default function TradeModal({
       form.rr_planned != null ||
       form.rr_achieved != null ||
       form.screenshot_url ||
-      form.notes
+      form.notes ||
+      form.lesson
     ) {
       setShowMore(true);
     }
@@ -195,6 +196,28 @@ export default function TradeModal({
           </Field>
         </div>
 
+
+        <SectionHeader>STATUS</SectionHeader>
+        <div className="flex gap-[10px]">
+          {[true, false].map((val) => (
+            <button
+              key={String(val)}
+              type="button"
+              onClick={() => setForm({ ...form, executed: val })}
+              className={`flex-1 py-[9px] rounded-md border text-xs font-semibold cursor-pointer ${
+                (form.executed ?? true) === val
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+            >
+              {val ? "EXECUTED" : "UNEXECUTED"}
+            </button>
+          ))}
+        </div>
+
+
+        {(form.executed ?? true) && (
+          <>
         <SectionHeader>OUTCOME</SectionHeader>
         <div className="flex gap-[10px]">
           {OUTCOMES.map((o) => (
@@ -242,6 +265,9 @@ export default function TradeModal({
             />
           </Field>
         </div>
+          </>
+
+        )}
 
         <button
           type="button"
@@ -349,6 +375,17 @@ export default function TradeModal({
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="4H bullish OB, 15M CHoCH confirmed..."
+                  className="w-full bg-background border border-border rounded-md text-foreground px-[10px] py-[9px] text-xs resize-none h-[70px] box-border outline-none"
+                />
+              </Field>
+            </div>
+
+            <div className="mt-[10px]">
+              <Field label="LESSON">
+                <textarea
+                  value={form.lesson ?? ""}
+                  onChange={(e) => setForm({ ...form, lesson: e.target.value })}
+                  placeholder="What did this trade teach you?"
                   className="w-full bg-background border border-border rounded-md text-foreground px-[10px] py-[9px] text-xs resize-none h-[70px] box-border outline-none"
                 />
               </Field>

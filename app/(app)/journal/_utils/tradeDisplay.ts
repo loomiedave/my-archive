@@ -41,3 +41,19 @@ export function rSideLabel(trade: Trade): string | null {
   }
   return null;
 }
+
+export function formatMonthLabel(dateStr: string) {
+  const d = new Date(dateStr + "T00:00:00");
+  if (isNaN(d.getTime())) return "Unknown";
+  return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+export function groupByMonth(trades: Trade[]): { month: string; trades: Trade[] }[] {
+  const groups = new Map<string, Trade[]>();
+  for (const t of trades) {
+    const key = formatMonthLabel(t.date);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(t);
+  }
+  return Array.from(groups.entries()).map(([month, trades]) => ({ month, trades }));
+}
