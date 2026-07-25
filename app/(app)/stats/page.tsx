@@ -1,5 +1,4 @@
 "use client";
-
 import PageLoader from "@/components/PageLoader";
 import TradeCalendar from "@/app/(app)/stats/_components/TradeCalendar";
 import EquityCurve from "@/app/(app)/stats/_components/EquityCurve";
@@ -11,12 +10,13 @@ import { computeStats, fmt } from "./_utils/statsCalculations";
 
 export default function Stats() {
   const { trades, loading } = useTrades();
-
   if (loading) return <PageLoader />;
 
   const {
-    traded,
-    wr,
+    setupAccuracy,
+    unexecutedCount,
+    executedTraded,
+    winRate,
     totalPnl,
     hasResults,
     avgWin,
@@ -33,14 +33,19 @@ export default function Stats() {
   return (
     <div className="bg-background min-h-screen text-foreground w-full">
       <div className="px-5 pt-4 pb-10">
-        <TradeCalendar trades={trades} />
-        <EquityCurve trades={trades} />
+        <TradeCalendar trades={executedTraded} />
+        <EquityCurve trades={executedTraded} />
 
         <div className="grid grid-cols-2 gap-2 mb-2">
           <StatCard
+            label="SETUP ACCURACY"
+            value={setupAccuracy != null ? `${setupAccuracy}%` : "—"}
+            colorClass={setupAccuracy != null ? (setupAccuracy >= 50 ? "text-success" : "text-warning") : undefined}
+          />
+          <StatCard
             label="WIN RATE"
-            value={wr != null ? `${wr}%` : "—"}
-            colorClass={wr != null ? (wr >= 50 ? "text-success" : "text-warning") : undefined}
+            value={winRate != null ? `${winRate}%` : "—"}
+            colorClass={winRate != null ? (winRate >= 50 ? "text-success" : "text-warning") : undefined}
           />
           <StatCard
             label="NET P&L"
@@ -57,7 +62,8 @@ export default function Stats() {
             value={avgLoss != null ? `-$${Math.abs(avgLoss).toFixed(2)}` : "—"}
             colorClass="text-destructive"
           />
-          <StatCard label="TRADES" value={String(traded.length)} />
+          <StatCard label="EXECUTED" value={String(executedTraded.length)} />
+          <StatCard label="UNEXECUTED" value={String(unexecutedCount)} colorClass="text-muted-foreground" />
           <StatCard label="MISSED" value={String(missedCount)} colorClass="text-warning" />
         </div>
 

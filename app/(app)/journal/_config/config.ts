@@ -1,5 +1,15 @@
 import { Trade } from "@/types/type";
 
+export const HISTORY_FILTERS = [
+  "all",
+  "executed",
+  "unexecuted",
+  "win",
+  "loss",
+  "missed",
+] as const;
+export type HistoryFilter = (typeof HISTORY_FILTERS)[number];
+
 export const PAIRS = [
   // Majors
   "EURUSD",

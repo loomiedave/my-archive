@@ -1,4 +1,5 @@
 import { Trade } from "@/types/type";
+import { HistoryFilter } from "../_config/config";
 
 export const fmt = (v: number) =>
   v >= 0 ? `+$${v.toFixed(2)}` : `-$${Math.abs(v).toFixed(2)}`;
@@ -46,6 +47,23 @@ export function formatMonthLabel(dateStr: string) {
   const d = new Date(dateStr + "T00:00:00");
   if (isNaN(d.getTime())) return "Unknown";
   return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+export function filterTrades(trades: Trade[], filter: HistoryFilter): Trade[] {
+  switch (filter) {
+    case "executed":
+      return trades.filter((t) => t.executed !== false && t.outcome !== "missed");
+    case "unexecuted":
+      return trades.filter((t) => t.executed === false && t.outcome !== "missed");
+    case "win":
+      return trades.filter((t) => t.outcome === "win");
+    case "loss":
+      return trades.filter((t) => t.outcome === "loss");
+    case "missed":
+      return trades.filter((t) => t.outcome === "missed");
+    default:
+      return trades;
+  }
 }
 
 export function groupByMonth(trades: Trade[]): { month: string; trades: Trade[] }[] {

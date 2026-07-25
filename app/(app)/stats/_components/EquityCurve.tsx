@@ -19,10 +19,21 @@ export default function EquityCurve({ trades }: { trades: EquityTrade[] }) {
       .sort((a, b) => a.date.localeCompare(b.date));
 
     let running = 0;
-    return sorted.map((t) => {
+    const points = sorted.map((t) => {
       running += t.result || 0;
       return { date: t.date, equity: running };
     });
+
+    // A single point can't draw a line — anchor it to a $0 starting point
+    // the day before, so the chart shows a real trend instead of a dot.
+    if (points.length === 1) {
+      const d = new Date(points[0].date + "T00:00:00");
+      d.setDate(d.getDate() - 1);
+      const startDate = d.toISOString().slice(0, 10);
+      return [{ date: startDate, equity: 0 }, ...points];
+    }
+
+    return points;
   }, [trades]);
 
   const isPositive = data.length ? data[data.length - 1].equity >= 0 : true;

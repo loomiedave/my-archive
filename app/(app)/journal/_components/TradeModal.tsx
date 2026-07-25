@@ -130,6 +130,31 @@ export default function TradeModal({
     }
   }, [editingTrade]);
 
+  const isExecuted = form.executed ?? true;
+  const isMissed = form.outcome === "missed";
+  const showMoney = isExecuted && !isMissed;
+  const showRrAchieved = !isMissed;
+
+  // Single place that decides what stays valid whenever status or outcome
+  // changes — avoids stale hidden values (risk/result/rr_achieved) sticking
+  // around in form state after the field that produced them disappears.
+  function updateExecuted(executed: boolean) {
+    setForm({
+      ...form,
+      executed,
+      ...(!executed || isMissed ? { risk: null, result: null } : {}),
+    });
+  }
+
+  function updateOutcome(outcome: string) {
+    const missed = outcome === "missed";
+    setForm({
+      ...form,
+      outcome,
+      ...(missed ? { risk: null, result: null, rr_achieved: null, executed: true } : {}),
+    });
+  }
+
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -197,34 +222,35 @@ export default function TradeModal({
         </div>
 
 
-        <SectionHeader>STATUS</SectionHeader>
-        <div className="flex gap-[10px]">
-          {[true, false].map((val) => (
-            <button
-              key={String(val)}
-              type="button"
-              onClick={() => setForm({ ...form, executed: val })}
-              className={`flex-1 py-[9px] rounded-md border text-xs font-semibold cursor-pointer ${
-                (form.executed ?? true) === val
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background text-muted-foreground border-border"
-              }`}
-            >
-              {val ? "EXECUTED" : "UNEXECUTED"}
-            </button>
-          ))}
-        </div>
-
-
-        {(form.executed ?? true) && (
+        {!isMissed && (
           <>
+            <SectionHeader>STATUS</SectionHeader>
+            <div className="flex gap-[10px]">
+              {[true, false].map((val) => (
+                <button
+                  key={String(val)}
+                  type="button"
+                  onClick={() => updateExecuted(val)}
+                  className={`flex-1 py-[9px] rounded-md border text-xs font-semibold cursor-pointer ${
+                    isExecuted === val
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-muted-foreground border-border"
+                  }`}
+                >
+                  {val ? "EXECUTED" : "UNEXECUTED"}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         <SectionHeader>OUTCOME</SectionHeader>
         <div className="flex gap-[10px]">
           {OUTCOMES.map((o) => (
             <button
               key={o}
               type="button"
-              onClick={() => setForm({ ...form, outcome: o })}
+              onClick={() => updateOutcome(o)}
               className={`flex-1 py-[9px] rounded-md border text-xs font-semibold cursor-pointer ${
                 form.outcome === o
                   ? getOutcomeActiveClass(o)
@@ -235,38 +261,38 @@ export default function TradeModal({
             </button>
           ))}
         </div>
-        <div className="mt-[10px] grid grid-cols-2 gap-[10px]">
-          <Field label="RISK ($)">
-            <input
-              type="number"
-              placeholder="e.g. 20"
-              value={form.risk ?? ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  risk: e.target.value ? parseFloat(e.target.value) : null,
-                })
-              }
-              className={inputClass}
-            />
-          </Field>
-          <Field label="RESULT ($)">
-            <input
-              type="number"
-              placeholder="e.g. -20"
-              value={form.result ?? ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  result: e.target.value ? parseFloat(e.target.value) : null,
-                })
-              }
-              className={inputClass}
-            />
-          </Field>
-        </div>
-          </>
 
+        {showMoney && (
+          <div className="mt-[10px] grid grid-cols-2 gap-[10px]">
+            <Field label="RISK ($)">
+              <input
+                type="number"
+                placeholder="e.g. 20"
+                value={form.risk ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    risk: e.target.value ? parseFloat(e.target.value) : null,
+                  })
+                }
+                className={inputClass}
+              />
+            </Field>
+            <Field label="RESULT ($)">
+              <input
+                type="number"
+                placeholder="e.g. -20"
+                value={form.result ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    result: e.target.value ? parseFloat(e.target.value) : null,
+                  })
+                }
+                className={inputClass}
+              />
+            </Field>
+          </div>
         )}
 
         <button
@@ -321,20 +347,22 @@ export default function TradeModal({
                   className={inputClass}
                 />
               </Field>
-              <Field label="RR ACHIEVED">
-                <input
-                  type="number"
-                  placeholder="e.g. 1.8"
-                  value={form.rr_achieved ?? ""}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      rr_achieved: e.target.value ? parseFloat(e.target.value) : null,
-                    })
-                  }
-                  className={inputClass}
-                />
-              </Field>
+              {showRrAchieved && (
+                <Field label="RR ACHIEVED">
+                  <input
+                    type="number"
+                    placeholder="e.g. 1.8"
+                    value={form.rr_achieved ?? ""}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        rr_achieved: e.target.value ? parseFloat(e.target.value) : null,
+                      })
+                    }
+                    className={inputClass}
+                  />
+                </Field>
+              )}
             </div>
 
             <div className="mt-[10px]">

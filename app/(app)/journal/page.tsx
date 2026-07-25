@@ -2,19 +2,19 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Trade } from "@/types/type";
-import { empty } from "./_config/config";
+import { PAIRS, STRATEGIES, OUTCOMES, OUTCOME_LABEL, empty, HistoryFilter } from "./_config/config";
 import {
   fetchTrades,
   insertTrade,
   updateTrade,
   deleteTrade,
-  getToday,
 } from "./_actions/trades";
+import { filterTrades } from "./_utils/tradeDisplay";
 import TradeCard from "./_components/TradeCard";
+import HistoryFilterBar from "./_components/HFB";
+import HistoryList from "./_components/HistoryList";
+import { getToday } from "./_actions/trades";
 import TradeModal from "./_components/TradeModal";
-import { groupByMonth } from "./_utils/tradeDisplay";
-
-type ExecFilter = "all" | "executed" | "unexecuted";
 
 export default function Journal() {
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -22,7 +22,7 @@ export default function Journal() {
   const [form, setForm] = useState<Trade>(empty);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<"today" | "history">("today");
-  const [execFilter, setExecFilter] = useState<ExecFilter>("all");
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const router = useRouter();
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null);
 
@@ -75,15 +75,8 @@ export default function Journal() {
 
   const today = getToday();
   const todayTrades = trades.filter((t) => t.date === today);
-  const historyTradesRaw = trades.filter((t) => t.date !== today);
-
-  const historyTrades = historyTradesRaw.filter((t) => {
-    if (execFilter === "executed") return t.executed;
-    if (execFilter === "unexecuted") return !t.executed;
-    return true;
-  });
-
-  const historyGroups = groupByMonth(historyTrades);
+  const historyTrades = trades.filter((t) => t.date !== today);
+  const filteredHistory = filterTrades(historyTrades, historyFilter);
 
   return (
     <div className="bg-background min-h-screen text-foreground w-full mt-2">
@@ -122,44 +115,10 @@ export default function Journal() {
             ))}
           </>
         )}
-
         {tab === "history" && (
           <>
-            <div className="flex gap-2 mb-4">
-              {(["all", "executed", "unexecuted"] as const).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setExecFilter(f)}
-                  className={`text-[13px] px-3 py-[6px] rounded-md border cursor-pointer ${
-                    execFilter === f
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-transparent text-muted-foreground border-border"
-                  }`}
-                >
-                  {f.toUpperCase()}
-                </button>
-              ))}
-            </div>
-
-            {historyGroups.length === 0 && (
-              <div className="text-muted-foreground text-xs py-3">No history yet.</div>
-            )}
-
-            {historyGroups.map((group) => (
-              <div key={group.month} className="mb-5">
-                <div className="text-[13px] tracking-[0.12em] text-muted-foreground/70 font-semibold mb-2">
-                  {group.month.toUpperCase()}
-                </div>
-                {group.trades.map((t) => (
-                  <TradeCard
-                    key={t.id}
-                    trade={t}
-                    onDelete={handleDelete}
-                    onEdit={handleEdit}
-                  />
-                ))}
-              </div>
-            ))}
+            <HistoryFilterBar value={historyFilter} onChange={setHistoryFilter} />
+            <HistoryList trades={filteredHistory} onDelete={handleDelete} onEdit={handleEdit} />
           </>
         )}
       </div>

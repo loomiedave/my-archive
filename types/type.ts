@@ -25,5 +25,5 @@ export type statsTrade = {
   rr_planned?: number | null;
   rr_achieved?: number | null;
   lesson?: string | null;
-  executed: boolean;
+  executed?: boolean;
 };

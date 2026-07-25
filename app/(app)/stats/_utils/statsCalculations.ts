@@ -17,11 +17,16 @@ export interface PairOrStrategyStats {
 }
 
 export interface TradeStats {
+  // Accuracy — "can I read a setup?" — includes executed + unexecuted
   traded: statsTrade[];
+  setupAccuracy: number | null;
+  unexecutedCount: number;
+
+  // Money — "am I making money?" — executed only
+  executedTraded: statsTrade[];
   wins: statsTrade[];
   losses: statsTrade[];
-  missedCount: number;
-  wr: number | null;
+  winRate: number | null;
   totalPnl: number;
   hasResults: boolean;
   avgWin: number | null;
@@ -32,19 +37,30 @@ export interface TradeStats {
   monthMap: Record<string, number>;
   pairMap: Record<string, PairOrStrategyStats>;
   stratMap: Record<string, PairOrStrategyStats>;
+
+  missedCount: number;
 }
 
 export function computeStats(trades: statsTrade[]): TradeStats {
+  // --- Accuracy pool: every real setup, executed or not, excluding "missed" outcome ---
   const traded = trades.filter((t) => t.outcome !== "missed");
-  const wins = traded.filter((t) => t.outcome === "win");
-  const losses = traded.filter((t) => t.outcome === "loss");
+  const accurateCalls = traded.filter((t) => t.outcome === "win").length;
+  const setupAccuracy = traded.length
+    ? Math.round((accurateCalls / traded.length) * 100)
+    : null;
+  const unexecutedCount = traded.filter((t) => t.executed === false).length;
+
+  // --- Money pool: executed only, everything below this line is $ ---
+  const executedTraded = traded.filter((t) => t.executed !== false);
+  const wins = executedTraded.filter((t) => t.outcome === "win");
+  const losses = executedTraded.filter((t) => t.outcome === "loss");
   const missedCount = trades.filter((t) => t.outcome === "missed").length;
 
-  const wr = traded.length
-    ? Math.round((wins.length / traded.length) * 100)
+  const winRate = executedTraded.length
+    ? Math.round((wins.length / executedTraded.length) * 100)
     : null;
 
-  const withResult = traded.filter((t) => t.result != null);
+  const withResult = executedTraded.filter((t) => t.result != null);
   const totalPnl = withResult.reduce((s, t) => s + (t.result || 0), 0);
 
   const winsWithResult = wins.filter((t) => t.result != null);
@@ -77,7 +93,7 @@ export function computeStats(trades: statsTrade[]): TradeStats {
 
   // By pair
   const pairMap: Record<string, PairOrStrategyStats> = {};
-  traded.forEach((t) => {
+  executedTraded.forEach((t) => {
     if (!pairMap[t.pair]) pairMap[t.pair] = { w: 0, l: 0, pnl: 0 };
     if (t.outcome === "win") pairMap[t.pair].w++;
     if (t.outcome === "loss") pairMap[t.pair].l++;
@@ -86,7 +102,7 @@ export function computeStats(trades: statsTrade[]): TradeStats {
 
   // By strategy
   const stratMap: Record<string, PairOrStrategyStats> = {};
-  traded.forEach((t) => {
+  executedTraded.forEach((t) => {
     if (!t.strategy) return;
     if (!stratMap[t.strategy]) stratMap[t.strategy] = { w: 0, l: 0, pnl: 0 };
     if (t.outcome === "win") stratMap[t.strategy].w++;
@@ -96,10 +112,12 @@ export function computeStats(trades: statsTrade[]): TradeStats {
 
   return {
     traded,
+    setupAccuracy,
+    unexecutedCount,
+    executedTraded,
     wins,
     losses,
-    missedCount,
-    wr,
+    winRate,
     totalPnl,
     hasResults: withResult.length > 0,
     avgWin,
@@ -110,5 +128,6 @@ export function computeStats(trades: statsTrade[]): TradeStats {
     monthMap,
     pairMap,
     stratMap,
+    missedCount,
   };
 }
