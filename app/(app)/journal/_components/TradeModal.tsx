@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Trade } from "@/types/type";
-import { PAIRS, STRATEGIES, OUTCOMES, OUTCOME_LABEL } from "../_config/config";
+import { PAIRS, STRATEGIES, OUTCOMES, OUTCOME_LABEL, MISTAKE_TAGS } from "../_config/config";
 import { uploadScreenshot, getSignedScreenshotUrl } from "../_actions/trades";
 
 function getToday() {
@@ -80,6 +80,81 @@ function getOutcomeActiveClass(o: string) {
   return outcomeStyles[key]?.active ?? "bg-primary text-primary-foreground border-primary";
 }
 
+// Single reusable screenshot slot — used twice (primary + secondary) instead
+// of duplicating upload/preview/remove logic in the component body.
+function ScreenshotField({
+  label,
+  path,
+  onChange,
+}: {
+  label: string;
+  path: string | null | undefined;
+  onChange: (path: string | null) => void;
+}) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (path) {
+      getSignedScreenshotUrl(path).then((url) => {
+        if (!cancelled) setPreviewUrl(url);
+      });
+    } else {
+      setPreviewUrl(null);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const uploadedPath = await uploadScreenshot(file);
+    setUploading(false);
+    if (uploadedPath) {
+      onChange(uploadedPath);
+    } else {
+      alert("Upload failed — check console.");
+    }
+    e.target.value = "";
+  }
+
+  return (
+    <Field label={label}>
+      {previewUrl ? (
+        <div className="relative">
+          <img
+            src={previewUrl}
+            alt="Trade screenshot"
+            className="w-full rounded-md border border-border max-h-[200px] object-cover"
+          />
+          <button
+            type="button"
+            onClick={() => onChange(null)}
+            className="absolute top-2 right-2 bg-black/70 text-white text-[14px] px-2 py-1 rounded"
+          >
+            ✕ remove
+          </button>
+        </div>
+      ) : (
+        <label className="w-full flex items-center justify-center bg-background border border-dashed border-border rounded-md text-muted-foreground px-[10px] py-[20px] text-xs cursor-pointer">
+          {uploading ? "Uploading..." : "+ upload screenshot"}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+            disabled={uploading}
+          />
+        </label>
+      )}
+    </Field>
+  );
+}
+
 export default function TradeModal({
   form,
   setForm,
@@ -95,25 +170,8 @@ export default function TradeModal({
   onSave: () => void;
   onClose: () => void;
 }) {
-  const [uploading, setUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (form.screenshot_url) {
-      getSignedScreenshotUrl(form.screenshot_url).then((url) => {
-        if (!cancelled) setPreviewUrl(url);
-      });
-    } else {
-      setPreviewUrl(null);
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [form.screenshot_url]);
+  const [otherTag, setOtherTag] = useState("");
 
   // Once anything in the "more" section has content (editing an existing
   // trade, for example), keep it expanded by default instead of hiding it.
@@ -123,6 +181,7 @@ export default function TradeModal({
       form.rr_planned != null ||
       form.rr_achieved != null ||
       form.screenshot_url ||
+      form.screenshot_url_2 ||
       form.notes ||
       form.lesson
     ) {
@@ -151,25 +210,29 @@ export default function TradeModal({
     setForm({
       ...form,
       outcome,
-      ...(missed ? { risk: null, result: null, rr_achieved: null, executed: true } : {}),
+      ...(missed
+        ? { risk: null, result: null, rr_achieved: null, executed: true }
+        : {}),
     });
   }
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  function toggleMistakeTag(tag: string) {
+    const current = form.mistake_tags ?? [];
+    const active = current.includes(tag);
+    setForm({
+      ...form,
+      mistake_tags: active ? current.filter((t) => t !== tag) : [...current, tag],
+    });
+  }
 
-    setUploading(true);
-    const path = await uploadScreenshot(file);
-    setUploading(false);
-
-    if (path) {
-      setForm({ ...form, screenshot_url: path });
-    } else {
-      alert("Upload failed — check console.");
+  function addOtherTag(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const val = otherTag.trim();
+    if (val && !(form.mistake_tags ?? []).includes(val)) {
+      setForm({ ...form, mistake_tags: [...(form.mistake_tags ?? []), val] });
     }
-
-    e.target.value = "";
+    setOtherTag("");
   }
 
   return (
@@ -220,7 +283,6 @@ export default function TradeModal({
             </div>
           </Field>
         </div>
-
 
         {!isMissed && (
           <>
@@ -295,6 +357,49 @@ export default function TradeModal({
           </div>
         )}
 
+        <SectionHeader>MISTAKE TYPE (OPTIONAL)</SectionHeader>
+        <div className="flex flex-wrap gap-2">
+          {MISTAKE_TAGS.map((tag) => {
+            const active = (form.mistake_tags ?? []).includes(tag);
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleMistakeTag(tag)}
+                className={`text-[13px] px-3 py-[6px] rounded-full border cursor-pointer ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-background text-muted-foreground border-border"
+                }`}
+              >
+                {tag}
+              </button>
+            );
+          })}
+          {(form.mistake_tags ?? [])
+            .filter((t) => !MISTAKE_TAGS.includes(t))
+            .map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleMistakeTag(tag)}
+                className="text-[13px] px-3 py-[6px] rounded-full border cursor-pointer bg-primary text-primary-foreground border-primary"
+              >
+                {tag}
+              </button>
+            ))}
+        </div>
+        <div className="mt-2">
+          <input
+            type="text"
+            value={otherTag}
+            onChange={(e) => setOtherTag(e.target.value)}
+            onKeyDown={addOtherTag}
+            placeholder="Other (press Enter to add)"
+            className={inputClass}
+          />
+        </div>
+
         <button
           type="button"
           onClick={() => setShowMore((v) => !v)}
@@ -366,35 +471,19 @@ export default function TradeModal({
             </div>
 
             <div className="mt-[10px]">
-              <Field label="SCREENSHOT">
-                {previewUrl ? (
-                  <div className="relative">
-                    <img
-                      src={previewUrl}
-                      alt="Trade screenshot"
-                      className="w-full rounded-md border border-border max-h-[200px] object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setForm({ ...form, screenshot_url: null })}
-                      className="absolute top-2 right-2 bg-black/70 text-white text-[14px] px-2 py-1 rounded"
-                    >
-                      ✕ remove
-                    </button>
-                  </div>
-                ) : (
-                  <label className="w-full flex items-center justify-center bg-background border border-dashed border-border rounded-md text-muted-foreground px-[10px] py-[20px] text-xs cursor-pointer">
-                    {uploading ? "Uploading..." : "+ upload screenshot"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="hidden"
-                      disabled={uploading}
-                    />
-                  </label>
-                )}
-              </Field>
+              <ScreenshotField
+                label="SCREENSHOT"
+                path={form.screenshot_url}
+                onChange={(path) => setForm({ ...form, screenshot_url: path })}
+              />
+            </div>
+
+            <div className="mt-[10px]">
+              <ScreenshotField
+                label="SCREENSHOT 2"
+                path={form.screenshot_url_2}
+                onChange={(path) => setForm({ ...form, screenshot_url_2: path })}
+              />
             </div>
 
             <div className="mt-[10px]">
@@ -430,7 +519,7 @@ export default function TradeModal({
           </button>
           <button
             onClick={onSave}
-            disabled={saving || uploading}
+            disabled={saving}
             className="flex-[2] py-[11px] rounded-md border-none bg-primary text-primary-foreground text-[15px] font-semibold cursor-pointer disabled:opacity-50"
           >
             {saving ? "SAVING..." : "SAVE"}

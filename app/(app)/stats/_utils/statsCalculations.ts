@@ -16,6 +16,11 @@ export interface PairOrStrategyStats {
   pnl: number;
 }
 
+export interface MistakeCount {
+  tag: string;
+  count: number;
+}
+
 export interface TradeStats {
   // Accuracy — "can I read a setup?" — includes executed + unexecuted
   traded: statsTrade[];
@@ -39,6 +44,9 @@ export interface TradeStats {
   stratMap: Record<string, PairOrStrategyStats>;
 
   missedCount: number;
+
+  // Mistakes — every trade counts, executed or not, win or loss
+  mistakeCounts: MistakeCount[];
 }
 
 export function computeStats(trades: statsTrade[]): TradeStats {
@@ -110,6 +118,18 @@ export function computeStats(trades: statsTrade[]): TradeStats {
     if (t.result != null) stratMap[t.strategy].pnl += t.result;
   });
 
+  // Mistake tally — every trade counts, regardless of outcome or execution,
+  // so wins that were still mistakes get caught too.
+  const mistakeMap: Record<string, number> = {};
+  trades.forEach((t) => {
+    (t.mistake_tags ?? []).forEach((tag) => {
+      mistakeMap[tag] = (mistakeMap[tag] || 0) + 1;
+    });
+  });
+  const mistakeCounts: MistakeCount[] = Object.entries(mistakeMap)
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count);
+
   return {
     traded,
     setupAccuracy,
@@ -129,5 +149,6 @@ export function computeStats(trades: statsTrade[]): TradeStats {
     pairMap,
     stratMap,
     missedCount,
+    mistakeCounts,
   };
 }

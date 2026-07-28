@@ -7,6 +7,7 @@ import StatRow from "./_components/StatRow";
 import StatSection from "./_components/StatSection";
 import { useTrades } from "./_utils/useTrades";
 import { computeStats, fmt } from "./_utils/statsCalculations";
+import MistakeBreakdown from "./_components/MistakeBreakdown";
 
 export default function Stats() {
   const { trades, loading } = useTrades();
@@ -28,6 +29,7 @@ export default function Stats() {
     monthMap,
     pairMap,
     stratMap,
+    mistakeCounts,
   } = computeStats(trades);
 
   return (
@@ -66,6 +68,8 @@ export default function Stats() {
           <StatCard label="UNEXECUTED" value={String(unexecutedCount)} colorClass="text-muted-foreground" />
           <StatCard label="MISSED" value={String(missedCount)} colorClass="text-warning" />
         </div>
+
+     <MistakeBreakdown data={mistakeCounts} />
 
         {weeks.length > 0 && (
           <StatSection title="WEEKLY P&L">

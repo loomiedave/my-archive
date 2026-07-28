@@ -12,6 +12,8 @@ export type Trade = {
   lesson?: string | null;
   executed: boolean;
   screenshot_url?: string | null;
+  screenshot_url_2?: string | null;
+  mistake_tags?: string[] | null;
   date: string;
   created_at?: string;
 };
@@ -26,4 +28,5 @@ export type statsTrade = {
   rr_achieved?: number | null;
   lesson?: string | null;
   executed?: boolean;
+  mistake_tags?: string[] | null;
 };

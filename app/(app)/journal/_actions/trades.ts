@@ -43,7 +43,9 @@ export async function insertTrade(form: Trade) {
     notes: form.notes || null,
     lesson: form.lesson || null,
     executed: form.executed,
+    mistake_tags: form.mistake_tags?.length ? form.mistake_tags : null,
     screenshot_url: form.screenshot_url || null,
+    screenshot_url_2: form.screenshot_url_2 || null,
   });
   if (error) {
     console.error("insertTrade error:", error);
@@ -77,6 +79,8 @@ export async function updateTrade(id: string, form: Trade) {
       executed: form.executed,
       date: form.date,
       screenshot_url: form.screenshot_url || null,
+      mistake_tags: form.mistake_tags?.length ? form.mistake_tags : null,
+      screenshot_url_2: form.screenshot_url_2 || null,
     })
     .eq("id", id)
     .eq("user_id", user.id);

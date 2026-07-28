@@ -90,6 +90,20 @@ export const empty: Trade = {
   rr_achieved: null,
   notes: "",
   lesson: "",
+  mistake_tags: [],
+  screenshot_url_2: null,
   executed: true,
   date: "",
 };
+
+export const MISTAKE_TAGS = [
+  "Chased trade",
+  "FOMO",
+  "Early entry",
+  "Late entry",
+  "Broke rule",
+  "Oversized position",
+  "Emotional",
+  "Took signal",
+  "No confirmation",
+];
