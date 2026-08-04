@@ -8,10 +8,13 @@ import StatSection from "./_components/StatSection";
 import { useTrades } from "./_utils/useTrades";
 import { computeStats, fmt } from "./_utils/statsCalculations";
 import MistakeBreakdown from "./_components/MistakeBreakdown";
+import { useAccount } from "@/lib/context/AccountContext";
 
 export default function Stats() {
   const { trades, loading } = useTrades();
+  const { selectedAccountId, balances } = useAccount();
   if (loading) return <PageLoader />;
+  const accountBalance = selectedAccountId ? balances[selectedAccountId] : undefined;
 
   const {
     setupAccuracy,
@@ -67,9 +70,29 @@ export default function Stats() {
           <StatCard label="EXECUTED" value={String(executedTraded.length)} />
           <StatCard label="UNEXECUTED" value={String(unexecutedCount)} colorClass="text-muted-foreground" />
           <StatCard label="MISSED" value={String(missedCount)} colorClass="text-warning" />
+
+          <StatCard
+            label="CURRENT BALANCE"
+            value={accountBalance?.current != null ? fmt(accountBalance.current) : "—"}
+          />
+          <StatCard
+            label="RETURN"
+            value={
+              accountBalance?.starting
+                ? `${(((accountBalance.current ?? accountBalance.starting) - accountBalance.starting) / accountBalance.starting * 100).toFixed(1)}%`
+                : "—"
+            }
+            colorClass={
+              accountBalance?.starting
+                ? (accountBalance.current ?? accountBalance.starting) >= accountBalance.starting
+                  ? "text-success"
+                  : "text-destructive"
+                : undefined
+            }
+          />
         </div>
 
-     <MistakeBreakdown data={mistakeCounts} />
+        <MistakeBreakdown data={mistakeCounts} />
 
         {weeks.length > 0 && (
           <StatSection title="WEEKLY P&L">

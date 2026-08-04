@@ -1,18 +1,26 @@
 import { createClient } from "@/lib/supabase/client";
 import { Trade } from "@/types/type";
 
-export async function fetchTrades() {
+export async function fetchTrades(accountId?: string | null) {
   const supabase = createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data, error } = await supabase
+
+  let query = supabase
     .from("trades")
     .select("*")
-    .eq("user_id", user.id)
+    .eq("user_id", user.id);
+
+  if (accountId) {
+    query = query.eq("account_id", accountId);
+  }
+
+  const { data, error } = await query
     .order("date", { ascending: false })
     .order("created_at", { ascending: false });
+
   if (error) {
     console.error("fetchTrades error:", error);
     return [];
@@ -32,6 +40,7 @@ export async function insertTrade(form: Trade) {
   const { error } = await supabase.from("trades").insert({
     user_id: user.id,
     date: form.date || new Date().toISOString().slice(0, 10),
+    account_id: form.account_id || null,
     pair: form.pair,
     direction: form.direction,
     outcome: form.outcome,
@@ -66,6 +75,7 @@ export async function updateTrade(id: string, form: Trade) {
   const { error } = await supabase
     .from("trades")
     .update({
+      account_id: form.account_id || null,
       pair: form.pair,
       direction: form.direction,
       outcome: form.outcome,

@@ -1,5 +1,6 @@
 export type Trade = {
   id?: string;
+  account_id?: string | null;
   pair: string;
   direction: string;
   outcome: string;
@@ -19,6 +20,7 @@ export type Trade = {
 };
 
 export type statsTrade = {
+  account_id?: string | null;
   outcome: string;
   result?: number | null;
   pair: string;

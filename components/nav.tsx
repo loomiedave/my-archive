@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AccountSwitcher } from "@/app/(app)/journal/_components/AccountSwitcher";
 
 const LINKS = [
   { href: "/dashboard", label: "CHECKLIST" },
@@ -75,9 +76,12 @@ export default function Nav() {
     <>
       {/* ===== Desktop / tablet: original inline nav bar ===== */}
       <div className="hidden sm:flex px-5 pt-[18px] pb-[10px] border-b border-border justify-between items-center bg-background sticky top-0 z-50">
-        <span className="text-primary text-[15px] font-semibold tracking-[0.2em]">
-          PRE-TRADER
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="text-primary text-[15px] font-semibold tracking-[0.2em]">
+            PRE-TRADER
+          </span>
+          <AccountSwitcher />
+        </div>
         <div className="flex gap-4 items-center">
           {LINKS.map((link) => (
             <Link
@@ -105,11 +109,12 @@ export default function Nav() {
         className="sm:hidden fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur border-b border-border"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="flex justify-between items-center px-4 h-12">
-          <span className="text-primary text-[15px] font-semibold tracking-[0.2em]">
+        <div className="flex justify-between items-center px-4 h-12 gap-2">
+          <span className="text-primary text-[15px] font-semibold tracking-[0.2em] shrink-0">
             PRE-TRADER
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <AccountSwitcher className="max-w-[110px]" />
             <ThemeToggle />
             <button
               onClick={signOut}

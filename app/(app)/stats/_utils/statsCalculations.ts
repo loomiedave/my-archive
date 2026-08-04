@@ -22,12 +22,9 @@ export interface MistakeCount {
 }
 
 export interface TradeStats {
-  // Accuracy — "can I read a setup?" — includes executed + unexecuted
   traded: statsTrade[];
   setupAccuracy: number | null;
   unexecutedCount: number;
-
-  // Money — "am I making money?" — executed only
   executedTraded: statsTrade[];
   wins: statsTrade[];
   losses: statsTrade[];
@@ -42,15 +39,11 @@ export interface TradeStats {
   monthMap: Record<string, number>;
   pairMap: Record<string, PairOrStrategyStats>;
   stratMap: Record<string, PairOrStrategyStats>;
-
   missedCount: number;
-
-  // Mistakes — every trade counts, executed or not, win or loss
   mistakeCounts: MistakeCount[];
 }
 
-export function computeStats(trades: statsTrade[]): TradeStats {
-  // --- Accuracy pool: every real setup, executed or not, excluding "missed" outcome ---
+export function computeStats(trades: statsTrade[] ): TradeStats {
   const traded = trades.filter((t) => t.outcome !== "missed");
   const accurateCalls = traded.filter((t) => t.outcome === "win").length;
   const setupAccuracy = traded.length

@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Trade } from "@/types/type";
-import { PAIRS, STRATEGIES, OUTCOMES, OUTCOME_LABEL, empty, HistoryFilter } from "./_config/config";
+import { empty, HistoryFilter } from "./_config/config";
 import {
   fetchTrades,
   insertTrade,
@@ -15,6 +15,7 @@ import HistoryFilterBar from "./_components/HFB";
 import HistoryList from "./_components/HistoryList";
 import { getToday } from "./_actions/trades";
 import TradeModal from "./_components/TradeModal";
+import { useAccount } from "@/lib/context/AccountContext";
 
 export default function Journal() {
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -25,15 +26,16 @@ export default function Journal() {
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const router = useRouter();
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null);
+  const { selectedAccountId, refreshAccounts } = useAccount();
 
   const load = useCallback(async () => {
-    const data = await fetchTrades();
+    const data = await fetchTrades(selectedAccountId);
     if (data === null) {
       router.push("/auth/login");
       return;
     }
     setTrades(data);
-  }, [router]);
+  }, [router, selectedAccountId]);
 
   useEffect(() => {
     load();
@@ -47,9 +49,10 @@ export default function Journal() {
 
   async function saveTrade() {
     setSaving(true);
-    const success = editingTrade?.id
-      ? await updateTrade(editingTrade.id, form)
-      : await insertTrade(form);
+      const payload = { ...form, account_id: form.account_id || selectedAccountId };
+      const success = editingTrade?.id
+        ? await updateTrade(editingTrade.id, payload)
+        : await insertTrade(payload);
     if (!success) {
       alert("Failed to save — check console.");
       setSaving(false);
@@ -60,11 +63,13 @@ export default function Journal() {
     setEditingTrade(null);
     setSaving(false);
     load();
+    refreshAccounts();
   }
 
   async function handleDelete(id: string) {
     await deleteTrade(id);
     load();
+    refreshAccounts();
   }
 
   function closeModal() {

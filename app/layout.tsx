@@ -4,7 +4,8 @@ import NextTopLoader from "nextjs-toploader";
 import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeColorUpdater } from "@/components/theme-color-updater";
-
+import { AccountProvider } from "@/lib/context/AccountContext";
+import { AccountGate } from "@/components/AccountGate";
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -59,7 +60,9 @@ export default function RootLayout({
             shadow="0 0 10px #4f7cff, 0 0 5px #4f7cff"
             zIndex={9999}
           />
-          {children}
+          <AccountProvider>
+            <AccountGate>{children}</AccountGate>
+          </AccountProvider>
         </ThemeProvider>
       </body>
     </html>

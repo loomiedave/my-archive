@@ -15,12 +15,10 @@ export async function fetchChecklistOverrides(): Promise<ChecklistOverride[]> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return [];
-
   const { data, error } = await supabase
     .from("checklist_items")
     .select("*")
     .eq("user_id", user.id);
-
   if (error) {
     console.error("fetchChecklistOverrides error:", error);
     return [];
@@ -40,11 +38,9 @@ export async function upsertChecklistItem(item: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
-
   const { error } = await supabase
     .from("checklist_items")
     .upsert({ ...item, user_id: user.id, deleted: false });
-
   if (error) {
     console.error("upsertChecklistItem error:", error);
     return false;
@@ -58,10 +54,9 @@ export async function deleteChecklistItem(id: string, isDefault: boolean) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
-
   if (isDefault) {
     const { error } = await supabase.from("checklist_items").upsert({
-      id,
+      id: crypto.randomUUID(),
       user_id: user.id,
       deleted: true,
       section: "",
