@@ -60,9 +60,7 @@ export default function RootLayout({
             shadow="0 0 10px #4f7cff, 0 0 5px #4f7cff"
             zIndex={9999}
           />
-          <AccountProvider>
-            <AccountGate>{children}</AccountGate>
-          </AccountProvider>
+            {children}
         </ThemeProvider>
       </body>
     </html>

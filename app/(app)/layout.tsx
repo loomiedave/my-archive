@@ -1,5 +1,8 @@
+import { AccountBalanceCard } from "@/components/AccountBalanceCard";
 import Nav from "@/components/nav";
 import PageLoader from "@/components/PageLoader";
+import { AccountProvider } from "@/lib/context/AccountContext";
+import { AccountGate } from "@/components/AccountGate";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -16,8 +19,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<PageLoader />}>
       <AuthCheck>
+        <AccountProvider>
+        <AccountGate>
         <Nav />
-        {children}
+            {children}
+          </AccountGate>
+        </AccountProvider>
       </AuthCheck>
     </Suspense>
   );
