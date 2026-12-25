@@ -12,6 +12,7 @@ export function PinLock({ children }: { children: React.ReactNode }) {
   const [key, setKey] = useState("");
   const [mode, setMode] = useState<"checking" | "open" | "locked" | "set" | "remove">("checking");
   const [pin, setPin] = useState("");
+  const [first, setFirst] = useState("");
   const [tries, setTries] = useState(0);
   const [message, setMessage] = useState("");
 
@@ -41,6 +42,7 @@ export function PinLock({ children }: { children: React.ReactNode }) {
 
   function done() {
     setPin("");
+    setFirst("");
     setMessage("");
     setTries(0);
     setMode("open");
@@ -55,7 +57,15 @@ export function PinLock({ children }: { children: React.ReactNode }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = await hash(key + pin);
-    if (mode === "set") localStorage.setItem(key, value);
+    if (mode === "set") {
+      if (!first || pin !== first) {
+        setMessage(first ? "PINs did not match. Start again." : "");
+        setFirst(first ? "" : pin);
+        setPin("");
+        return;
+      }
+      localStorage.setItem(key, value);
+    }
     else if (value !== localStorage.getItem(key)) {
       setPin("");
       setMessage("Wrong PIN");
@@ -74,7 +84,7 @@ export function PinLock({ children }: { children: React.ReactNode }) {
       {mode !== "open" && mode !== "checking" && (
         <form onSubmit={submit} className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
           <img src="/logo192.png" alt="" className="w-20 h-20 rounded-2xl" />
-          <h1 className="font-bold">{title[mode]}</h1>
+          <h1 className="font-bold">{mode === "set" && first ? "Enter the PIN again" : title[mode]}</h1>
           <input autoFocus type="password" inputMode="numeric" pattern="[0-9]{4,6}" title="4 to 6 numbers" required value={pin} onChange={(e) => setPin(e.target.value)} className="w-48 text-center tracking-[0.5em] bg-card border border-border rounded-xl" />
           <p className="text-sm text-destructive h-5">{message}</p>
           <button className="w-48 bg-primary text-primary-foreground rounded-xl py-3 font-semibold">OK</button>
