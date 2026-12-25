@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 
-export type Entry = { id: string; title: string; amount: number; type: "in" | "out"; date: string };
+export type Entry = { id: string; title: string; amount: number; type: "in" | "out"; date: string; category: string | null };
 
 export async function fetchEntries(): Promise<Entry[]> {
   const { data, error } = await createClient().from("money").select("*").order("date", { ascending: false });
@@ -17,6 +17,7 @@ export async function addEntry(form: FormData) {
     title: form.get("title"),
     amount: Number(form.get("amount")),
     type: form.get("type"),
+    category: form.get("category"),
     date: form.get("date"),
   });
   return !error;

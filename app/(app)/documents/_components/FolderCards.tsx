@@ -1,5 +1,6 @@
 "use client";
-import { Folder, FolderPlus } from "lucide-react";
+import { Folder, FolderPlus, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { useAccount } from "@/lib/context/AccountContext";
 import { createAccount } from "../_actions/accounts";
 
@@ -18,7 +19,23 @@ export function FolderCards() {
     setSelectedAccountId(created.id);
   }
 
+  async function deleteFolder() {
+    const folder = accounts.find((a) => a.id === selectedAccountId);
+    if (!folder || !confirm(`Delete "${folder.name}" and ALL the documents inside it? You cannot undo this.`)) return;
+    const supabase = createClient();
+    const { data, error } = await supabase.from("documents").select("file_path").eq("account_id", folder.id);
+    if (error) return alert("Could not delete folder.");
+    if (data.length) {
+      const removed = await supabase.storage.from("documents").remove(data.map((d) => d.file_path));
+      if (removed.error) return alert("Could not delete the files.");
+    }
+    const result = await supabase.from("accounts").delete().eq("id", folder.id);
+    if (result.error) return alert("Could not delete folder.");
+    await refreshAccounts();
+  }
+
   return (
+    <div className="space-y-2">
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {accounts.map((a, i) => (
         <button key={a.id} onClick={() => setSelectedAccountId(a.id)} className={`${card} ${a.id === selectedAccountId ? "!border-primary ring-1 ring-primary" : ""}`}>
@@ -28,6 +45,10 @@ export function FolderCards() {
       ))}
       <button onClick={addFolder} className={`${card} border-dashed text-muted-foreground`}>
         <FolderPlus /> New folder
+      </button>
+    </div>
+      <button onClick={deleteFolder} className="ml-auto flex items-center gap-1 text-xs text-destructive py-2">
+        <Trash2 size={14} /> Delete selected folder
       </button>
     </div>
   );

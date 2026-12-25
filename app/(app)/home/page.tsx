@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FileText, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { day, expiryLabel } from "@/lib/expiry";
 import { Doc } from "../documents/_actions/documents";
 import { fetchEntries, formatMoney } from "../money/_actions/money";
 
 export default function HomePage() {
   const [docs, setDocs] = useState<Doc[]>([]);
+  const [expiring, setExpiring] = useState<Doc[]>([]);
   const [balance, setBalance] = useState<number | null>(null);
   const [greeting, setGreeting] = useState("Welcome");
 
@@ -16,6 +18,8 @@ export default function HomePage() {
     setGreeting(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
     createClient().from("documents").select("*").order("date", { ascending: false }).limit(5)
       .then(({ data }) => setDocs(data ?? []));
+    createClient().from("documents").select("*").lte("expires", day(30)).order("expires")
+      .then(({ data }) => setExpiring(data ?? []));
     fetchEntries().then((list) =>
       setBalance(list.reduce((s, e) => s + (e.type === "in" ? 1 : -1) * Number(e.amount), 0)),
     );
@@ -33,6 +37,13 @@ export default function HomePage() {
       <Link href="/documents" className="flex justify-center items-center gap-2 rounded-2xl py-3 bg-primary text-primary-foreground font-semibold">
         <Plus size={18} /> Add document
       </Link>
+
+      {expiring.map((d) => (
+        <Link key={d.id} href="/documents" className="panel block !border-warning">
+          <div className="text-xs font-semibold text-warning">{expiryLabel(d.expires)}: {d.expires}</div>
+          <div className="truncate text-sm">{d.name}</div>
+        </Link>
+      ))}
 
       <h2 className="font-semibold">Recent documents</h2>
       {docs.length === 0 && <p className="text-sm text-muted-foreground">Nothing saved yet.</p>}
