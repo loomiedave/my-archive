@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FileText, Lock, Plus, Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { day, expiryLabel } from "@/lib/expiry";
+import { Tutorial } from "@/components/Tutorial";
 import { Viewer } from "../documents/_components/Viewer";
 import { Doc } from "../documents/_actions/documents";
 import { fetchEntries, formatMoney } from "../money/_actions/money";
@@ -71,6 +72,7 @@ export default function HomePage() {
           </button>
         </>
       )}
+      <Tutorial />
       {view && <Viewer doc={view} onClose={() => setView(null)} />}
     </div>
   );
