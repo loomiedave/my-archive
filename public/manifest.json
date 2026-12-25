@@ -3,6 +3,7 @@
   "short_name": "My Archive",
   "description": "Your personal archive",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b111e",
   "theme_color": "#0b111e",

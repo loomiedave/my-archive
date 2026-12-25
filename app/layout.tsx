@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     ],
     apple: "/applelogo.png",
   },
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {
