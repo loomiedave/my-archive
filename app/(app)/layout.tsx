@@ -1,3 +1,4 @@
+import { PinLock } from "@/components/PinLock";
 import Nav from "@/components/nav";
 import PageLoader from "@/components/PageLoader";
 import { AccountProvider } from "@/lib/context/AccountContext";
@@ -16,7 +17,8 @@ async function AuthCheck({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <PinLock>
+      <Suspense fallback={<PageLoader />}>
       <AuthCheck>
         <AccountProvider>
         <AccountGate>
@@ -26,5 +28,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </AccountProvider>
       </AuthCheck>
     </Suspense>
+    </PinLock>
   );
 }

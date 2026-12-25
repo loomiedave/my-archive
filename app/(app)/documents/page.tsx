@@ -1,10 +1,13 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Camera, FileText, Image as ImageIcon, Plus, Trash2, Upload, X } from "lucide-react";
+import { Camera, FileText, Pencil, Star, Image as ImageIcon, Plus, Trash2, Upload, X } from "lucide-react";
 import { useAccount } from "@/lib/context/AccountContext";
 import { expiryLabel } from "@/lib/expiry";
+import { createClient } from "@/lib/supabase/client";
+import { EditDoc } from "./_components/EditDoc";
+import { Viewer } from "./_components/Viewer";
 import { FolderCards } from "./_components/FolderCards";
-import { addDocument, deleteDocument, fetchDocuments, getFileUrl, Doc } from "./_actions/documents";
+import { addDocument, deleteDocument, fetchDocuments, Doc } from "./_actions/documents";
 
 const input = "w-full bg-background border border-border rounded-xl px-3";
 const pick = "flex items-center justify-center gap-2 border border-dashed border-border rounded-xl py-3 text-sm cursor-pointer";
@@ -17,7 +20,8 @@ export default function Documents() {
   const [adding, setAdding] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
-  const [view, setView] = useState<{ doc: Doc; url: string } | null>(null);
+  const [view, setView] = useState<Doc | null>(null);
+  const [editing, setEditing] = useState<Doc | null>(null);
 
   const load = useCallback(async () => {
     if (selectedAccountId) setDocs(await fetchDocuments(selectedAccountId));
@@ -42,10 +46,10 @@ export default function Documents() {
     setSaving(false);
   }
 
-  async function open(doc: Doc) {
-    const url = await getFileUrl(doc.file_path);
-    if (url) setView({ doc, url });
-    else alert("Could not open the file.");
+  async function star(doc: Doc) {
+    const { error } = await createClient().from("documents").update({ starred: !doc.starred }).eq("id", doc.id);
+    if (error) alert("Could not save.");
+    load();
   }
 
   async function remove(doc: Doc) {
@@ -96,7 +100,7 @@ export default function Documents() {
         const warning = expiryLabel(d.expires);
         return (
           <div key={d.id} className="panel flex items-center gap-3">
-            <button onClick={() => open(d)} className="flex flex-1 items-center gap-3 text-left min-w-0">
+            <button onClick={() => setView(d)} className="flex flex-1 items-center gap-3 text-left min-w-0">
               <Icon className="text-primary shrink-0" />
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{d.name}</div>
@@ -104,25 +108,15 @@ export default function Documents() {
                 {warning && <div className="text-xs font-semibold text-warning">{warning}: {d.expires}</div>}
               </div>
             </button>
+            <button onClick={() => star(d)} aria-label="Important" className="p-2 text-primary"><Star size={16} className={d.starred ? "fill-current" : ""} /></button>
+            <button onClick={() => setEditing(d)} aria-label="Edit" className="p-2"><Pencil size={16} /></button>
             <button onClick={() => remove(d)} aria-label="Delete" className="p-2 text-destructive"><Trash2 size={16} /></button>
           </div>
         );
       })}
 
-      {view && (
-        <div className="fixed inset-0 z-50 bg-background flex flex-col p-4 gap-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}>
-          <div className="flex justify-between items-center gap-3">
-            <span className="font-semibold truncate">{view.doc.name}</span>
-            <button onClick={() => setView(null)} aria-label="Close" className="p-2"><X /></button>
-          </div>
-          <div className="flex-1 min-h-0 flex items-center justify-center">
-            {isImage(view.doc.file_path)
-              ? <img src={view.url} alt={view.doc.name} className="max-h-full max-w-full object-contain" />
-              : <FileText size={64} className="text-primary" />}
-          </div>
-          <a href={view.url} target="_blank" rel="noreferrer" className="text-center bg-primary text-primary-foreground rounded-xl py-3 font-semibold">Open file</a>
-        </div>
-      )}
+      {view && <Viewer doc={view} onClose={() => setView(null)} />}
+      {editing && <EditDoc doc={editing} onDone={() => { setEditing(null); load(); }} />}
     </div>
   );
 }
