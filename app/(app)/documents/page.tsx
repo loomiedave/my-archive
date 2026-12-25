@@ -1,17 +1,18 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Camera, FileText, Pencil, Star, Image as ImageIcon, Plus, Trash2, Upload, X } from "lucide-react";
+import { Camera, Pencil, Star, Plus, Trash2, Upload, X } from "lucide-react";
 import { useAccount } from "@/lib/context/AccountContext";
 import { expiryLabel } from "@/lib/expiry";
 import { createClient } from "@/lib/supabase/client";
 import { EditDoc } from "./_components/EditDoc";
+import { FilePreview } from "./_components/FilePreview";
+import { Thumb } from "./_components/Thumb";
 import { Viewer } from "./_components/Viewer";
 import { FolderCards } from "./_components/FolderCards";
 import { addDocument, deleteDocument, fetchDocuments, Doc } from "./_actions/documents";
 
 const input = "w-full bg-background border border-border rounded-xl px-3";
 const pick = "flex items-center justify-center gap-2 border border-dashed border-border rounded-xl py-3 text-sm cursor-pointer";
-const isImage = (path: string) => /\.(jpe?g|png|gif|webp)$/i.test(path);
 
 export default function Documents() {
   const { selectedAccountId } = useAccount();
@@ -20,6 +21,7 @@ export default function Documents() {
   const [adding, setAdding] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [view, setView] = useState<Doc | null>(null);
   const [editing, setEditing] = useState<Doc | null>(null);
 
@@ -42,6 +44,8 @@ export default function Documents() {
       setAdding(false);
       setFile(null);
       await load();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 4000);
     } else alert("Could not save the file.");
     setSaving(false);
   }
@@ -68,6 +72,8 @@ export default function Documents() {
         {adding ? <X size={18} /> : <Plus size={18} />} {adding ? "Close" : "Add document"}
       </button>
 
+      {saved && <p role="status" className="panel !border-success text-success text-sm font-semibold">✓ Document uploaded</p>}
+
       {adding && (
         <form onSubmit={save} className="panel space-y-3">
           <input name="name" placeholder="Document name" required className={input} />
@@ -86,9 +92,9 @@ export default function Documents() {
               <input type="file" accept="image/*" capture="environment" onChange={choose} className="hidden" />
             </label>
           </div>
-          {file && <p className="text-xs truncate">{file.name}</p>}
+          {file && <FilePreview file={file} />}
           <button disabled={saving} className="w-full bg-primary text-primary-foreground rounded-xl py-3 font-semibold">
-            {saving ? "Saving..." : "Save"}
+            {saving ? "Uploading, please wait..." : "Save"}
           </button>
         </form>
       )}
@@ -96,12 +102,11 @@ export default function Documents() {
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search this folder" className={input} />
       {shown.length === 0 && <p className="text-muted-foreground text-sm">No documents found.</p>}
       {shown.map((d) => {
-        const Icon = isImage(d.file_path) ? ImageIcon : FileText;
-        const warning = expiryLabel(d.expires);
+                const warning = expiryLabel(d.expires);
         return (
           <div key={d.id} className="panel flex items-center gap-3">
             <button onClick={() => setView(d)} className="flex flex-1 items-center gap-3 text-left min-w-0">
-              <Icon className="text-primary shrink-0" />
+              <Thumb path={d.file_path} />
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{d.name}</div>
                 <div className="text-xs text-muted-foreground truncate">{d.date} {d.note}</div>

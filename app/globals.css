@@ -41,3 +41,8 @@
   .panel { @apply bg-card border border-border rounded-2xl p-4 shadow-sm; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* keep inputs inside their boxes, mostly for date fields on iPhone */
+input, select { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input[type="date"] { display: block; width: 100%; -webkit-appearance: none; appearance: none; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
