@@ -26,7 +26,7 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      router.push("/dashboard");
+      router.push("/home");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -39,7 +39,7 @@ export function LoginForm({
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="bg-card border border-border rounded-xl px-7 py-8 w-full max-w-[360px]">
           <div className="text-primary text-[15px] tracking-[0.2em] mb-6">
-            PRE-TRADER
+            MY ARCHIVE
           </div>
           <div className="text-card-foreground text-base font-semibold mb-1">
             Sign in

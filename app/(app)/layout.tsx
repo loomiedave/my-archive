@@ -1,4 +1,3 @@
-import { AccountBalanceCard } from "@/components/AccountBalanceCard";
 import Nav from "@/components/nav";
 import PageLoader from "@/components/PageLoader";
 import { AccountProvider } from "@/lib/context/AccountContext";
@@ -22,7 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <AccountProvider>
         <AccountGate>
         <Nav />
-            {children}
+            <div className="sm:pl-56 pb-24 sm:pb-0">{children}</div>
           </AccountGate>
         </AccountProvider>
       </AuthCheck>

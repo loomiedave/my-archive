@@ -5,7 +5,7 @@ export default function Page() {
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="bg-card border border-border rounded-xl px-7 py-8 w-full max-w-[360px]">
         <div className="text-primary text-[15px] tracking-[0.2em] mb-6">
-          PRE-TRADE
+          MY ARCHIVE
         </div>
         <div className="text-card-foreground text-base font-semibold mb-1">
           Account created

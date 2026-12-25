@@ -20,7 +20,7 @@ export default function OnboardingContent({ signedIn }: { signedIn: boolean }) {
           transform: visible ? "translateY(0)" : "translateY(-8px)",
         }}
       >
-        PRE-TRADER
+        MY ARCHIVE
       </span>
 
       <h1
@@ -34,7 +34,7 @@ export default function OnboardingContent({ signedIn }: { signedIn: boolean }) {
       </h1>
 
       <Link
-        href={signedIn ? "/dashboard" : "/auth/login"}
+        href={signedIn ? "/home" : "/auth/login"}
         className="bg-primary text-primary-foreground text-xs font-semibold tracking-[0.1em] px-8 py-3 rounded-md no-underline transition-all duration-700 delay-300 animate-pulse [animation-duration:5s] hover:animate-none"
         style={{
           opacity: visible ? 1 : 0,

@@ -1,24 +1,24 @@
 {
-  "name": "Pre-Trader",
-  "short_name": "Pre-Trader",
-  "description": "Journal to build your edge",
+  "name": "My Archive",
+  "short_name": "My Archive",
+  "description": "Your personal archive",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1015",
-  "theme_color": "#0e1015",
+  "background_color": "#0b111e",
+  "theme_color": "#0b111e",
   "icons": [
     {
-      "src": "/manico.png",
+      "src": "/logo192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/manico2.png",
+      "src": "/logo512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/manico2.png",
+      "src": "/logo512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

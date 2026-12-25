@@ -4,76 +4,40 @@
 
 @layer base {
   :root {
-    --background: 228 25% 95%;
-    --foreground: 224 40% 8%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 40% 8%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 30% 12%;
-    --primary: 224 100% 58%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 224 18% 90%;
-    --secondary-foreground: 224 30% 12%;
-    --muted: 224 18% 92%;
-    --muted-foreground: 227 12% 32%;
-    --accent: 224 100% 58%;
-    --accent-foreground: 0 0% 100%;
-    --success: 170 90% 28%;
-    --success-foreground: 0 0% 100%;
-    --destructive: 355 75% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --warning: 38 92% 40%;
-    --warning-foreground: 0 0% 100%;
-    --border: 224 16% 84%;
-    --input: 224 16% 84%;
-    --ring: 224 100% 58%;
-    --radius: 0.5rem;
+    --background: 40 30% 97%; --foreground: 222 47% 11%;
+    --card: 0 0% 100%; --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
+    --primary: 38 80% 30%; --primary-foreground: 0 0% 100%;
+    --secondary: 40 20% 91%; --secondary-foreground: 222 47% 11%;
+    --muted: 40 20% 92%; --muted-foreground: 220 12% 38%;
+    --accent: 40 40% 90%; --accent-foreground: 222 47% 11%;
+    --success: 160 75% 27%; --success-foreground: 0 0% 100%;
+    --destructive: 355 70% 46%; --destructive-foreground: 0 0% 100%;
+    --warning: 38 92% 40%; --warning-foreground: 0 0% 100%;
+    --border: 38 18% 86%; --input: 38 18% 86%; --ring: 38 80% 40%;
+    --radius: 1rem;
+    --font-sans: "Manrope Variable", system-ui, sans-serif;
+    --font-mono: var(--font-sans);
   }
-
   .dark {
-    --background: 224 28% 10%;
-    --foreground: 0 0% 96%;
-    --card: 224 20% 15%;
-    --card-foreground: 0 0% 96%;
-    --popover: 224 20% 15%;
-    --popover-foreground: 224 14% 88%;
-    --primary: 224 100% 62%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 224 15% 20%;
-    --secondary-foreground: 224 14% 88%;
-    --muted: 224 15% 19%;
-    --muted-foreground: 227 10% 65%;
-    --accent: 224 100% 62%;
-    --accent-foreground: 0 0% 100%;
-    --success: 170 80% 42%;
-    --success-foreground: 0 0% 100%;
-    --destructive: 355 85% 62%;
-    --destructive-foreground: 0 0% 100%;
-    --warning: 38 90% 58%;
-    --warning-foreground: 224 28% 10%;
-    --border: 224 15% 24%;
-    --input: 224 15% 24%;
-    --ring: 224 100% 62%;
+    --background: 222 47% 8%; --foreground: 40 30% 95%;
+    --card: 222 40% 12%; --card-foreground: 40 30% 95%;
+    --popover: 222 40% 12%; --popover-foreground: 40 30% 95%;
+    --primary: 43 72% 58%; --primary-foreground: 222 47% 9%;
+    --secondary: 222 30% 18%; --secondary-foreground: 40 30% 95%;
+    --muted: 222 30% 17%; --muted-foreground: 220 15% 66%;
+    --accent: 222 30% 20%; --accent-foreground: 40 30% 95%;
+    --success: 160 65% 48%; --success-foreground: 222 47% 9%;
+    --destructive: 355 80% 66%; --destructive-foreground: 222 47% 9%;
+    --warning: 38 90% 58%; --warning-foreground: 222 47% 9%;
+    --border: 222 28% 20%; --input: 222 28% 22%; --ring: 43 72% 58%;
   }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; font-family: var(--font-sans); }
+  input, select { min-height: 2.75rem; font-size: 16px; }
 }
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+@layer components {
+  .page { @apply max-w-2xl mx-auto p-5 space-y-5; animation: rise .35s ease-out; }
+  .panel { @apply bg-card border border-border rounded-2xl p-4 shadow-sm; }
 }
-
-html {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html::-webkit-scrollbar {
-  display: none;
-}
-
-.lightbox-image {
-  touch-action: pinch-zoom;
-}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }

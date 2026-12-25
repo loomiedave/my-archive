@@ -1,30 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
-import { Geist, Geist_Mono } from 'next/font/google'
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeColorUpdater } from "@/components/theme-color-updater";
-import { AccountProvider } from "@/lib/context/AccountContext";
-import { AccountGate } from "@/components/AccountGate";
 
-const geistSans = Geist({
-  subsets: ['latin'],
-  variable: '--font-sans',
-})
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
-})
 
 export const metadata: Metadata = {
-  title: "Pre - Trader",
-  description: "Trading Journal - Build your trading edge",
+  title: "My Archive",
+  description: "Your personal documents and money",
   icons: {
     icon: [
-      { url: "/manico.png", sizes: "192x192", type: "image/png" },
-      { url: "/manico2.png", sizes: "512x512", type: "image/png" },
+      { url: "/logo192.png", sizes: "192x192", type: "image/png" },
+      { url: "/logo512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/manico.png",
+    apple: "/applelogo.png",
   },
 };
 
@@ -39,9 +29,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
 
-        <body className="antialiased bg-background text-foreground font-mono">
+        <body className="antialiased bg-background text-foreground font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -51,13 +41,13 @@ export default function RootLayout({
         >
           <ThemeColorUpdater />
           <NextTopLoader
-            color="#4f7cff"
+            color="#d4a843"
             height={4}
             showSpinner={true}
             crawl={true}
             crawlSpeed={200}
             speed={400}
-            shadow="0 0 10px #4f7cff, 0 0 5px #4f7cff"
+            shadow="0 0 10px #d4a843, 0 0 5px #d4a843"
             zIndex={9999}
           />
             {children}

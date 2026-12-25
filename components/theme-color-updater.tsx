@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
-const LIGHT = "#f7f9fd";
-const DARK = "#131722";
+const LIGHT = "#f9f8f5";
+const DARK = "#0b111e";
 
 export function ThemeColorUpdater() {
   const { resolvedTheme } = useTheme();
