@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { addEntry, deleteEntry, fetchEntries, formatMoney, Entry } from "./_actions/money";
 
 const input = "w-full bg-background border border-border rounded-xl px-3";
-const CATEGORIES = ["Salary", "Business", "Food", "Transport", "Rent", "Bills", "Other"];
+const CATEGORIES = [ "Business", "Food", "Transport", "Rent", "Bills", "Other"];
 const total = (list: Entry[], type: Entry["type"]) => list.filter((e) => e.type === type).reduce((s, e) => s + Number(e.amount), 0);
 
 export default function Money() {
