@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const STEPS = [
   { Icon: CircleHelp, title: "Welcome to My Archive", text: "Keep your important papers and track your money in one place." },
-  { Icon: FolderPlus, title: "1. Make a folder", text: "Tap Documents, then New folder. Example: School." },
+  { Icon: FolderPlus, title: "1. Make a folder", text: "Tap Documents, then New folder ." },
   { Icon: Upload, title: "2. Save a paper", text: "Tap a folder, then Add document. Choose a file or take a photo. Tap Save." },
   { Icon: Star, title: "3. Find it fast", text: "Search on Home. Tap the star on a paper to keep it on Home." },
   { Icon: Wallet, title: "4. Track money", text: "Tap Money. Type what it is for and how much. Choose in or out. Tap Add." },
