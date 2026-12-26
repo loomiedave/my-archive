@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Camera, Pencil, Star, Plus, Trash2, Upload, X } from "lucide-react";
 import { useAccount } from "@/lib/context/AccountContext";
-import { expiryLabel } from "@/lib/expiry";
 import { createClient } from "@/lib/supabase/client";
 import { EditDoc } from "./_components/EditDoc";
 import { FilePreview } from "./_components/FilePreview";
@@ -80,9 +79,6 @@ export default function Documents() {
           <label className="block text-xs text-muted-foreground">Date
             <input name="date" type="date" defaultValue={new Date().toLocaleDateString("en-CA")} required className={input} />
           </label>
-          <label className="block text-xs text-muted-foreground">Expiry date (optional)
-            <input name="expires" type="date" className={input} />
-          </label>
           <input name="note" placeholder="Note (optional)" className={input} />
           <div className="grid grid-cols-2 gap-2">
             <label className={pick}><Upload size={16} /> Choose file
@@ -102,7 +98,6 @@ export default function Documents() {
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search this folder" className={input} />
       {shown.length === 0 && <p className="text-muted-foreground text-sm">No documents found.</p>}
       {shown.map((d) => {
-                const warning = expiryLabel(d.expires);
         return (
           <div key={d.id} className="panel flex items-center gap-3">
             <button onClick={() => setView(d)} className="flex flex-1 items-center gap-3 text-left min-w-0">
@@ -110,7 +105,6 @@ export default function Documents() {
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{d.name}</div>
                 <div className="text-xs text-muted-foreground truncate">{d.date} {d.note}</div>
-                {warning && <div className="text-xs font-semibold text-warning">{warning}: {d.expires}</div>}
               </div>
             </button>
             <button onClick={() => star(d)} aria-label="Important" className="p-2 text-primary"><Star size={16} className={d.starred ? "fill-current" : ""} /></button>

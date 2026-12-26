@@ -14,7 +14,6 @@ export function EditDoc({ doc, onDone }: { doc: Doc; onDone: () => void }) {
     const { error } = await createClient().from("documents").update({
       name: f.get("name"),
       note: f.get("note"),
-      expires: f.get("expires") || null,
       account_id: f.get("folder"),
     }).eq("id", doc.id);
     if (error) return alert("Could not save.");
@@ -26,9 +25,6 @@ export function EditDoc({ doc, onDone }: { doc: Doc; onDone: () => void }) {
       <form onSubmit={save} className="panel w-full max-w-sm space-y-3">
         <input name="name" defaultValue={doc.name} required className={input} />
         <input name="note" defaultValue={doc.note ?? ""} placeholder="Note" className={input} />
-        <label className="block text-xs text-muted-foreground">Expiry date
-          <input name="expires" type="date" defaultValue={doc.expires ?? ""} className={input} />
-        </label>
         <label className="block text-xs text-muted-foreground">Folder
           <select name="folder" defaultValue={selectedAccountId ?? ""} className={input}>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}

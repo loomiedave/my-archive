@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FileText, Lock, Plus, Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { day, expiryLabel } from "@/lib/expiry";
 import { Tutorial } from "@/components/Tutorial";
 import { Viewer } from "../documents/_components/Viewer";
 import { Doc } from "../documents/_actions/documents";
@@ -27,14 +26,12 @@ export default function HomePage() {
   }, []);
 
   const row = (d: Doc) => {
-    const warning = expiryLabel(d.expires);
     return (
       <button key={d.id} onClick={() => setView(d)} className="panel w-full flex items-center gap-3 text-left">
         {d.starred ? <Star className="text-primary shrink-0 fill-current" /> : <FileText className="text-primary shrink-0" />}
         <div className="min-w-0">
           <div className="truncate font-semibold text-sm">{d.name}</div>
           <div className="text-xs text-muted-foreground">{d.date}</div>
-          {warning && <div className="text-xs font-semibold text-warning">{warning}: {d.expires}</div>}
         </div>
       </button>
     );
@@ -64,7 +61,6 @@ export default function HomePage() {
           <Link href="/documents" className="flex justify-center items-center gap-2 rounded-2xl py-3 bg-primary text-primary-foreground font-semibold">
             <Plus size={18} /> Add document
           </Link>
-          {section("Needs attention", docs.filter((d) => d.expires && d.expires <= day(30)))}
           {section("Important", docs.filter((d) => d.starred))}
           {section("Recent documents", docs.slice(0, 5))}
           <button onClick={() => window.dispatchEvent(new Event("pin-setup"))} className="mx-auto flex items-center gap-2 text-sm text-muted-foreground py-2">

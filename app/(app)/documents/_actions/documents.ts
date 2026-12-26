@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 
-export type Doc = { id: string; name: string; note: string | null; date: string; file_path: string; expires: string | null; starred: boolean };
+export type Doc = { id: string; name: string; note: string | null; date: string; file_path: string; starred: boolean };
 
 export async function fetchDocuments(folderId: string): Promise<Doc[]> {
   const { data, error } = await createClient()
@@ -29,7 +29,6 @@ export async function addDocument(folderId: string, form: FormData) {
     date: form.get("date"),
     note: form.get("note"),
     file_path: path,
-    expires: form.get("expires") || null,
   });
   if (error) await supabase.storage.from("documents").remove([path]);
   return !error;
